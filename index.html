@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Click PRO</title>
+<style>
+body {
+  margin:0; font-family:Arial; text-align:center;
+  background:#111; color:white; overflow:hidden;
+}
+button {
+  padding:20px 40px; font-size:20px; border:none;
+  border-radius:12px; cursor:pointer; background:crimson; color:white;
+}
+.glow { box-shadow:0 0 20px cyan; }
+#leaderboard { position:fixed; top:10px; right:10px; text-align:left; }
+</style>
+</head>
+<body>
+<h1>🔥 Infinite Click PRO</h1>
+<p id="counter">Clicks: 0</p>
+<p id="timer">Time: 0s</p>
+<button id="btn">CLICK 😈</button>
+<p id="msg"></p>
+
+<div id="leaderboard">
+<h3>🏆 Leaderboard</h3>
+<ul id="scores"></ul>
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+
+<script>
+let count=0;
+let seconds=0;
+let timerStarted=false;
+
+const btn=document.getElementById("btn");
+const counter=document.getElementById("counter");
+const timerText=document.getElementById("timer");
+const msg=document.getElementById("msg");
+const sound=document.getElementById("clickSound");
+
+// TIMER
+setInterval(()=>{
+ if(timerStarted){
+  seconds++;
+  timerText.innerText="Time: "+seconds+"s";
+ }
+},1000);
+
+btn.onclick=()=>{
+ if(!timerStarted){ timerStarted=true; }
+
+ count++;
+ counter.innerText="Clicks: "+count;
+ sound.currentTime=0; sound.play();
+ document.body.style.background=`hsl(${count*10},70%,20%)`;
+
+ if(count%10===0){
+  msg.innerText=randomMsg();
+  btn.classList.toggle("glow");
+ }
+
+ if(count>20){
+  btn.style.position="absolute";
+  btn.style.top=Math.random()*90+"%";
+  btn.style.left=Math.random()*90+"%";
+ }
+
+ if(count>50){
+  document.body.style.transform=`rotate(${count}deg)`;
+ }
+
+ if(count===100){ unlockGame(); }
+ saveScore();
+}
+
+function randomMsg(){
+ return [
+  "😈 You can't stop...",
+  "👁️ I'm watching you",
+  "🔥 KEEP CLICKING",
+  "💀 No escape",
+  "⚡ Almost there..."
+ ][Math.floor(Math.random()*5)];
+}
+
+function saveScore(){
+ let scores=JSON.parse(localStorage.getItem("scores")||"[]");
+ if(scores.length<5 || count>Math.min(...scores)){
+  scores.push(count);
+  scores.sort((a,b)=>b-a);
+  scores=scores.slice(0,5);
+  localStorage.setItem("scores",JSON.stringify(scores));
+ }
+ renderScores();
+}
+
+function renderScores(){
+ let scores=JSON.parse(localStorage.getItem("scores")||"[]");
+ document.getElementById("scores").innerHTML=
+  scores.map(s=>"<li>"+s+"</li>").join("");
+}
+renderScores();
+
+// MINI GAME
+function unlockGame(){
+ msg.innerText="🎮 Mini Game Unlocked! Catch the box!";
+ let box=document.createElement("div");
+ box.style.width="50px";
+ box.style.height="50px";
+ box.style.background="lime";
+ box.style.position="absolute";
+ document.body.appendChild(box);
+
+ box.onclick=()=>{
+  alert("🏆 You win! But... keep clicking 😈");
+ };
+
+ setInterval(()=>{
+  box.style.top=Math.random()*90+"%";
+  box.style.left=Math.random()*90+"%";
+ },800);
+}
+</script>
+</body>
+</html>
